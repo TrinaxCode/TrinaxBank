@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useT } from "@/components/ui/LanguageSwitcher";
 import { type TransactionType, type TransactionCategory } from "@/lib/domain";
@@ -24,6 +24,7 @@ export function TransactionDetailModal({
   const [isEditingNotes, setIsEditingNotes] = useState(false);
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [notesSaved, setNotesSaved] = useState(false);
+  const receiptRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setNotes(transaction?.notes ?? "");
@@ -71,7 +72,30 @@ export function TransactionDetailModal({
   }
 
   function handlePrint() {
-    window.print();
+    const source = receiptRef.current;
+    if (!source) return;
+
+    document.getElementById("print-receipt-host")?.remove();
+    const clone = source.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll(".no-print").forEach((node) => node.remove());
+
+    const host = document.createElement("div");
+    host.id = "print-receipt-host";
+    host.appendChild(clone);
+    document.body.appendChild(host);
+    document.body.classList.add("printing-receipt");
+
+    const cleanup = () => {
+      host.remove();
+      document.body.classList.remove("printing-receipt");
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+    try {
+      window.print();
+    } catch {
+      cleanup();
+    }
   }
 
   return (
@@ -89,7 +113,8 @@ export function TransactionDetailModal({
         role="dialog"
         aria-modal="true"
         aria-label={t("receipt.title")}
-        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#0e0e12] p-6 sm:p-8 shadow-2xl backdrop-blur-2xl animate-scale-in"
+        ref={receiptRef}
+        className="print-receipt relative w-full max-w-md overflow-hidden rounded-3xl border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#0e0e12] p-6 sm:p-8 shadow-2xl backdrop-blur-2xl animate-scale-in"
       >
         {/* Header with bank logo */}
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/[0.08] pb-5">
@@ -243,7 +268,7 @@ export function TransactionDetailModal({
                 <button
                   type="button"
                   onClick={() => setIsEditingNotes(true)}
-                  className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+                  className="no-print text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
                 >
                   {notes ? t("budgets.editBudget") : t("tx.addNotes")}
                 </button>
@@ -251,7 +276,7 @@ export function TransactionDetailModal({
             </div>
 
             {isEditingNotes ? (
-              <div className="mt-2 space-y-2">
+              <div className="no-print mt-2 space-y-2">
                 <input
                   type="text"
                   maxLength={500}
@@ -315,7 +340,7 @@ export function TransactionDetailModal({
               <button
                 type="button"
                 onClick={handleCopyReference}
-                className="text-zinc-500 dark:text-zinc-400 hover:text-primary-700 dark:hover:text-primary-400 transition-colors p-1"
+                className="no-print text-zinc-500 dark:text-zinc-400 hover:text-primary-700 dark:hover:text-primary-400 transition-colors p-1"
                 title={t("receipt.copyRef")}
                 aria-label={t("receipt.copyRef")}
               >

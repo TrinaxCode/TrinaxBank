@@ -48,8 +48,17 @@ export function AccountDetailClient({ account }: AccountDetailClientProps) {
       ? (account.balance * account.interestRate) / 100 / 12
       : null;
 
+  const creditDebt =
+    account.type === "credit" && account.balance < 0
+      ? Math.round(Math.abs(account.balance) * 100) / 100
+      : 0;
+  const minPayment =
+    creditDebt > 0
+      ? Math.min(creditDebt, Math.max(25, Math.round(creditDebt * 0.05 * 100) / 100))
+      : 0;
+
   return (
-    <div className="animate-fade-in space-y-8 p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto max-w-5xl animate-fade-in space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="min-w-0">
@@ -150,17 +159,28 @@ export function AccountDetailClient({ account }: AccountDetailClientProps) {
               </span>
             )}
           </button>
-          {monthlyInterest !== null && (
-            <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-              {t("account.projectedInterest")}: {format.currency(monthlyInterest)}
-              {t("account.perMonth")}
-            </p>
+          {account.type === "savings" && (
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              {monthlyInterest !== null && (
+                <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                  {t("account.projectedInterest")}: {format.currency(monthlyInterest)}
+                  {t("account.perMonth")}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-compound"))}
+                className="text-xs font-semibold text-zinc-700 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+              >
+                {t("compound.openSimulator")}
+              </button>
+            </div>
           )}
         </div>
       </div>
 
       {/* Balance card */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/[0.05] dark:bg-gradient-to-br dark:from-white/[0.03] dark:to-transparent">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/[0.05] dark:bg-zinc-900 dark:shadow-none">
         {account.type === "credit" ? (
           <div className="space-y-4">
             <div className="flex items-start justify-between">
@@ -209,6 +229,42 @@ export function AccountDetailClient({ account }: AccountDetailClientProps) {
                   )}
                 </div>
               </>
+            )}
+            {creditDebt > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3 dark:border-white/[0.06]">
+                <div className="flex flex-wrap gap-4 text-xs">
+                  <div>
+                    <span className="text-zinc-600 dark:text-zinc-400">
+                      {t("account.statementDebt")}:{" "}
+                    </span>
+                    <span className="font-semibold text-zinc-900 dark:text-white">
+                      {format.currency(creditDebt)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-zinc-600 dark:text-zinc-400">
+                      {t("account.minPaymentDue")}:{" "}
+                    </span>
+                    <span className="font-semibold text-zinc-900 dark:text-white">
+                      {format.currency(minPayment)}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/dashboard/transfer?toAccountId=${account.id}&amount=${creditDebt.toFixed(2)}`}
+                    className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-colors"
+                  >
+                    {t("account.payFullBalance")}
+                  </Link>
+                  <Link
+                    href={`/dashboard/transfer?toAccountId=${account.id}&amount=${minPayment.toFixed(2)}`}
+                    className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08] transition-colors"
+                  >
+                    {t("account.payMinimum")}
+                  </Link>
+                </div>
+              </div>
             )}
           </div>
         ) : (

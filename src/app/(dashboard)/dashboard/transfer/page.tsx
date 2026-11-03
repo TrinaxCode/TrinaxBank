@@ -3,15 +3,16 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { externalTransferFeeCents } from "@/lib/fees";
 import { prisma } from "@/lib/prisma";
-import { getAccountsForUi } from "@/lib/queries";
+import { getAccountsForUi, getBeneficiariesForUi } from "@/lib/queries";
 import { TransferPageClient } from "./TransferPageClient";
 
 export default async function TransferPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) redirect("/login");
 
-  const [accounts, userPrefs] = await Promise.all([
+  const [accounts, beneficiaries, userPrefs] = await Promise.all([
     getAccountsForUi(session.user.id),
+    getBeneficiariesForUi(session.user.id),
     prisma.user.findUnique({
       where: { id: session.user.id },
       select: { largeTxThresholdCents: true },
@@ -21,6 +22,7 @@ export default async function TransferPage() {
   return (
     <TransferPageClient
       accounts={accounts}
+      beneficiaries={beneficiaries}
       externalFeeCents={externalTransferFeeCents()}
       largeTxThresholdCents={userPrefs?.largeTxThresholdCents ?? 100_000}
     />

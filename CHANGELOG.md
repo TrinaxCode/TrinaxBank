@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Partial Withdrawals from Savings Goals**: Atomic partial withdrawals from a savings goal back into its linked account (`withdrawFromGoal` in `src/lib/services/goals.ts`, `withdrawFromSavingsGoal` in `src/lib/actions.ts`, and `/dashboard/goals`), with automatic `achievedAt` status adjustment and ledger tracking.
+- **Smart Credit Card Bill Payment**: Statement debt and minimum payment calculation (`max($25, 5% of debt)`, capped at full debt) on credit account detail views with one-click `Pay full balance` and `Pay minimum` links that prefill the internal transfer form.
+- **Saved Beneficiaries Quick-Picker**: One-click beneficiary chips integrated into both external transfers (`/dashboard/transfer`) and recurring scheduled transfers (`/dashboard/scheduled`).
+- **Compound Interest APY Simulator**: Integer-cent monthly compounding calculator (`projectCompoundSavingsCents` in `src/lib/interest.ts` and `CompoundInterestModal.tsx`) accessible from the Command Palette (`⌘K`) and savings account detail views.
 - **Monthly Category Budgeting**: Spending limits per transaction category with real-time aggregate tracking, progress bars, threshold status alerts, and monthly breakdown in `src/lib/services/budgets.ts` and `/dashboard/budgets`.
 - **Official Account Statements**: Monthly account statements generation, opening balance math from past ledgers, itemized running balance ledger, interest and fee accounting, and print/PDF styling in `src/lib/services/statements.ts` and `/dashboard/statements`.
 - **Multi-Currency Simulator & Converter**: Foreign exchange rate conversions across 8 global currencies with reciprocal calculations in `src/lib/currency.ts` and interactive modal UI.

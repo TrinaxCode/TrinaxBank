@@ -25,6 +25,10 @@ export interface ContributeGoalOutcome {
   achieved: boolean;
 }
 
+export interface WithdrawGoalOutcome {
+  goal: SavingsGoal;
+}
+
 export async function createGoal(
   userId: string,
   input: CreateGoalInput,
@@ -129,6 +133,77 @@ export async function contributeToGoal(
     return ok(outcome);
   } catch (err) {
     logUnexpected("contributeToGoal", err);
+    return toFailure(err);
+  }
+}
+
+/**
+ * Return part or all of a goal's saved funds back to its linked account
+ * without deleting the goal. Uses a guarded `updateMany` so concurrent
+ * withdrawals cannot reduce `currentAmountCents` below zero.
+ */
+export async function withdrawFromGoal(
+  userId: string,
+  goalId: string,
+  amountCents: number,
+  client: PrismaClient = prisma,
+): Promise<Result<WithdrawGoalOutcome>> {
+  const invalid = bookableCentsError(amountCents);
+  if (invalid) return fail("validation_error", invalid);
+
+  try {
+    const outcome = await client.$transaction(async (tx) => {
+      const goal = await tx.savingsGoal.findFirst({
+        where: { id: goalId, userId },
+      });
+      if (!goal) throw new ServiceException("not_found", "Goal not found");
+
+      const debit = await tx.savingsGoal.updateMany({
+        where: {
+          id: goalId,
+          userId,
+          currentAmountCents: { gte: amountCents },
+        },
+        data: { currentAmountCents: { decrement: amountCents } },
+      });
+      if (debit.count === 0) {
+        throw new ServiceException("insufficient_funds", "Insufficient funds in goal");
+      }
+
+      const afterGoal = await tx.savingsGoal.findUniqueOrThrow({
+        where: { id: goalId },
+      });
+      const updated =
+        afterGoal.achievedAt && afterGoal.currentAmountCents < afterGoal.targetAmountCents
+          ? await tx.savingsGoal.update({
+              where: { id: goalId },
+              data: { achievedAt: null },
+            })
+          : afterGoal;
+
+      await tx.account.update({
+        where: { id: goal.accountId },
+        data: { balanceCents: { increment: amountCents } },
+      });
+
+      await tx.transaction.create({
+        data: {
+          userId,
+          accountId: goal.accountId,
+          type: "deposit",
+          amountCents,
+          description: `Withdrawal from goal: ${goal.name}`,
+          category: "transfer",
+          status: "completed",
+        },
+      });
+
+      return { goal: updated };
+    });
+
+    return ok(outcome);
+  } catch (err) {
+    logUnexpected("withdrawFromGoal", err);
     return toFailure(err);
   }
 }

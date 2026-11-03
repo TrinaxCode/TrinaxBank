@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createSavingsGoal, contributeToGoal, deleteSavingsGoal } from "@/lib/actions";
+import {
+  createSavingsGoal,
+  contributeToGoal,
+  withdrawFromSavingsGoal,
+  deleteSavingsGoal,
+} from "@/lib/actions";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -62,11 +67,12 @@ export function GoalsClient({ goals, accounts }: GoalsClientProps) {
   const [createError, setCreateError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
-  // Per-goal contribution state
+  // Per-goal contribution / withdrawal state
   const [contributeError, setContributeError] = useState<Record<string, string | null>>(
     {},
   );
   const [contributing, setContributing] = useState<string | null>(null);
+  const [withdrawing, setWithdrawing] = useState<string | null>(null);
 
   // Delete state
   const [deleteTarget, setDeleteTarget] = useState<SavingsGoal | null>(null);
@@ -116,6 +122,35 @@ export function GoalsClient({ goals, accounts }: GoalsClientProps) {
 
     form.reset();
     setContributing(null);
+    router.refresh();
+  }
+
+  async function handleWithdraw(goalId: string) {
+    const input = document.getElementById(
+      `goal-amt-${goalId}`,
+    ) as HTMLInputElement | null;
+    const rawAmount = input?.value?.trim() ?? "";
+    if (!rawAmount) {
+      input?.focus();
+      return;
+    }
+
+    setContributeError((prev) => ({ ...prev, [goalId]: null }));
+    setWithdrawing(goalId);
+
+    const formData = new FormData();
+    formData.set("goalId", goalId);
+    formData.set("amount", rawAmount);
+
+    const result = await withdrawFromSavingsGoal(null, formData);
+    if (result?.error) {
+      setContributeError((prev) => ({ ...prev, [goalId]: result.error! }));
+      setWithdrawing(null);
+      return;
+    }
+
+    if (input) input.value = "";
+    setWithdrawing(null);
     router.refresh();
   }
 
@@ -373,6 +408,17 @@ export function GoalsClient({ goals, accounts }: GoalsClientProps) {
                     <Button type="submit" size="sm" isLoading={contributing === goal.id}>
                       {t("goals.add")}
                     </Button>
+                    {goal.currentAmount > 0 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        isLoading={withdrawing === goal.id}
+                        onClick={() => handleWithdraw(goal.id)}
+                      >
+                        {t("goals.withdraw")}
+                      </Button>
+                    )}
                     <Button
                       type="button"
                       size="sm"

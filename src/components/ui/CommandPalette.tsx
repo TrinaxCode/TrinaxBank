@@ -6,6 +6,7 @@ import { useT } from "@/components/ui/LanguageSwitcher";
 import { useTheme } from "@/components/ui/ThemeToggle";
 import { CurrencyConverterModal } from "@/components/ui/CurrencyConverterModal";
 import { BillSplitterModal } from "@/components/ui/BillSplitterModal";
+import { CompoundInterestModal } from "@/components/ui/CompoundInterestModal";
 
 interface CommandItem {
   id: string;
@@ -23,6 +24,7 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [showFxModal, setShowFxModal] = useState(false);
   const [showSplitModal, setShowSplitModal] = useState(false);
+  const [showCompoundModal, setShowCompoundModal] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,15 +53,21 @@ export function CommandPalette() {
       setShowSplitModal(true);
     }
 
+    function handleOpenCompound() {
+      setShowCompoundModal(true);
+    }
+
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("open-cmdk", handleCustomOpen);
     window.addEventListener("open-fx", handleOpenFx);
     window.addEventListener("open-split", handleOpenSplit);
+    window.addEventListener("open-compound", handleOpenCompound);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("open-cmdk", handleCustomOpen);
       window.removeEventListener("open-fx", handleOpenFx);
       window.removeEventListener("open-split", handleOpenSplit);
+      window.removeEventListener("open-compound", handleOpenCompound);
     };
   }, [open]);
 
@@ -258,6 +266,14 @@ export function CommandPalette() {
         onSelect: () => setShowSplitModal(true),
       },
       {
+        id: "action-compound",
+        category: "cmdk.actions",
+        label: t("cmdk.compound"),
+        sublabel: t("compound.title"),
+        icon: "M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941",
+        onSelect: () => setShowCompoundModal(true),
+      },
+      {
         id: "action-toggle-lang",
         category: "cmdk.actions",
         label: t("cmdk.switchLanguage"),
@@ -342,7 +358,7 @@ export function CommandPalette() {
     }
   }
 
-  if (!open && !showFxModal && !showSplitModal) return null;
+  if (!open && !showFxModal && !showSplitModal && !showCompoundModal) return null;
 
   return (
     <>
@@ -490,6 +506,10 @@ export function CommandPalette() {
       <BillSplitterModal
         isOpen={showSplitModal}
         onClose={() => setShowSplitModal(false)}
+      />
+      <CompoundInterestModal
+        isOpen={showCompoundModal}
+        onClose={() => setShowCompoundModal(false)}
       />
     </>
   );

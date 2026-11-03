@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { DashboardSidebar } from "./DashboardSidebar";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { DashboardSidebar, DesktopSidebarToggle } from "./DashboardSidebar";
 import { LocaleProvider } from "@/components/ui/LanguageSwitcher";
 
 // Mock next/navigation
@@ -63,5 +63,23 @@ describe("DashboardSidebar", () => {
     expect(screen.getByText("ES")).toBeInTheDocument();
     expect(screen.getByText("Presupuestos")).toBeInTheDocument();
     expect(screen.getByTestId("theme-toggle")).toBeInTheDocument();
+  });
+
+  it("closes on desktop when clicking the close button and reopens via DesktopSidebarToggle", () => {
+    renderWithLocale(
+      <>
+        <DesktopSidebarToggle />
+        <DashboardSidebar userName="John Doe" />
+      </>,
+    );
+
+    const sidebar = screen.getByTestId("desktop-sidebar");
+    expect(sidebar.className).toContain("lg:flex");
+
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar menú" }));
+    expect(sidebar.className).toContain("lg:hidden");
+
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
+    expect(sidebar.className).toContain("lg:flex");
   });
 });

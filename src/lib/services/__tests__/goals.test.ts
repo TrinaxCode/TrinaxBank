@@ -8,7 +8,12 @@ import {
   seedTestUser,
   type TestUser,
 } from "@/__tests__/db-helpers";
-import { contributeToGoal, createGoal, deleteGoal } from "@/lib/services/goals";
+import {
+  contributeToGoal,
+  createGoal,
+  deleteGoal,
+  withdrawFromGoal,
+} from "@/lib/services/goals";
 
 describe("goals service", () => {
   let prisma: PrismaClient;
@@ -166,5 +171,42 @@ describe("goals service", () => {
 
     const result = await contributeToGoal(user.user.id, peerGoal.id, 1_000, prisma);
     expect(result).toMatchObject({ ok: false, code: "not_found" });
+  });
+
+  it("withdraws partial funds from a goal back to the linked account and clears achievedAt if below target", async () => {
+    const goal = await newGoal(50_000);
+    await contributeToGoal(user.user.id, goal.id, 50_000, prisma);
+    const balanceAfterContribution = await balanceOf(user.savingsAccountId);
+
+    const withdrawResult = await withdrawFromGoal(user.user.id, goal.id, 20_000, prisma);
+    expect(withdrawResult.ok).toBe(true);
+    if (withdrawResult.ok) {
+      expect(withdrawResult.data.goal.currentAmountCents).toBe(30_000);
+      expect(withdrawResult.data.goal.achievedAt).toBeNull();
+    }
+
+    expect(await balanceOf(user.savingsAccountId)).toBe(
+      balanceAfterContribution + 20_000,
+    );
+
+    const tx = await prisma.transaction.findFirstOrThrow({
+      where: {
+        accountId: user.savingsAccountId,
+        type: "deposit",
+        description: { startsWith: "Withdrawal from goal:" },
+      },
+    });
+    expect(tx.amountCents).toBe(20_000);
+    expect(tx.category).toBe("transfer");
+  });
+
+  it("rejects withdrawing more than the goal currently holds", async () => {
+    const goal = await newGoal(50_000);
+    await contributeToGoal(user.user.id, goal.id, 15_000, prisma);
+    const before = await balanceOf(user.savingsAccountId);
+
+    const result = await withdrawFromGoal(user.user.id, goal.id, 20_000, prisma);
+    expect(result).toMatchObject({ ok: false, code: "insufficient_funds" });
+    expect(await balanceOf(user.savingsAccountId)).toBe(before);
   });
 });

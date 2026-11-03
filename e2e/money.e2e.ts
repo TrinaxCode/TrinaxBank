@@ -37,7 +37,12 @@ test.describe("Money boundary", () => {
   for (const [path, title] of PAGES) {
     test(`${title} shows currency, never raw cents`, async ({ page }) => {
       await page.goto(path);
-      await expect(page.locator("body")).toBeVisible();
+      // The layout keeps its loading boundary up until the server segment
+      // resolves. Account <option> labels also contain amounts, and Playwright
+      // treats those options as hidden, so wait on the page text itself.
+      await expect
+        .poll(async () => page.locator("body").innerText(), { timeout: 20_000 })
+        .toMatch(/\$[\d,]+\.\d{2}/);
 
       const text = await page.locator("body").innerText();
 

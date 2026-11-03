@@ -126,6 +126,12 @@
     scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
   }
 
+  /* Kept off-screen until a print action moves a document copy here. */
+  #print-receipt-host,
+  #print-statement-host {
+    display: none;
+  }
+
   @media print {
     body {
       background: white !important;
@@ -136,6 +142,38 @@
     nav,
     .no-print {
       display: none !important;
+    }
+
+    body.printing-receipt > :not(#print-receipt-host),
+    body.printing-statement > :not(#print-statement-host) {
+      display: none !important;
+    }
+
+    #print-receipt-host,
+    #print-statement-host {
+      display: block !important;
+    }
+
+    #print-receipt-host,
+    #print-receipt-host *,
+    #print-statement-host,
+    #print-statement-host * {
+      color: #18181b !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+
+    #print-receipt-host .print-receipt,
+    #print-statement-host .print-statement {
+      position: static !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: #fff !important;
+      overflow: visible !important;
     }
   }
 }

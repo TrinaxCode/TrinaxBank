@@ -144,13 +144,13 @@ export function MobileMenu({ userName }: MobileMenuProps) {
         }`}
       >
         {/* Brand */}
-        <div className="flex h-14 shrink-0 items-center justify-between px-4 border-b border-zinc-200 dark:border-white/[0.04]">
+        <div className="flex h-24 shrink-0 items-center justify-between px-4 border-b border-zinc-200 dark:border-white/[0.04]">
           <Image
             src="/logo.webp"
             alt="Trinax Bank"
-            width={30}
-            height={30}
-            className="rounded-lg"
+            width={88}
+            height={88}
+            className="h-20 w-20 rounded-lg object-contain"
             priority
           />
           <button

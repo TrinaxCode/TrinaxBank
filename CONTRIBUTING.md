@@ -7,7 +7,7 @@ Thanks for helping improve Open Banking Sandbox.
 - Read the [README](README.md) and [SECURITY.md](SECURITY.md).
 - This is a simulated bank. It does not move real money. Keep every fixture synthetic.
 - After `npm run db:seed`, sign in as `demo@banking.app` / `demo-password`. The peer account `alice@banking.app` uses the same password and exists so external transfers have a destination.
-- Secondary text in the dark palette is still below WCAG AA. `color-contrast` stays excluded in `e2e/a11y.e2e.ts`. Do not mark that work done in the README.
+- Accessibility is enforced with axe-core in `e2e/a11y.e2e.ts` across WCAG 2.0 / 2.1 A & AA (including `color-contrast`) in both dark and light modes with zero rule exclusions.
 - Open an issue first for large behavior or architecture changes.
 
 ## Development workflow

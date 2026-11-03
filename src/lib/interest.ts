@@ -107,3 +107,51 @@ export function accrualCents(input: AccrualInput): number {
   if (type === "credit") return balanceCents < 0 ? -cents : 0;
   return balanceCents > 0 ? cents : 0;
 }
+
+export interface CompoundProjectionInput {
+  initialDepositCents: number;
+  monthlyContributionCents: number;
+  annualRatePct: number;
+  years: number;
+}
+
+export interface CompoundProjectionResult {
+  finalBalanceCents: number;
+  totalPrincipalCents: number;
+  totalInterestCents: number;
+}
+
+/**
+ * Project savings growth with monthly compounding and end-of-month contributions
+ * in integer cents. Each month credits `floor(balance * annualRatePct / 100 / 12)`
+ * before adding the monthly contribution, preserving the exact identity
+ * `totalPrincipalCents + totalInterestCents === finalBalanceCents`.
+ */
+export function projectCompoundSavingsCents(
+  input: CompoundProjectionInput,
+): CompoundProjectionResult {
+  const years = Math.min(Math.max(Math.floor(input.years || 0), 1), 50);
+  const initialCents = Math.max(0, Math.floor(input.initialDepositCents || 0));
+  const monthlyCents = Math.max(0, Math.floor(input.monthlyContributionCents || 0));
+  const rate = Math.max(
+    0,
+    Number.isFinite(input.annualRatePct) ? input.annualRatePct : 0,
+  );
+
+  let balanceCents = initialCents;
+  const totalMonths = years * 12;
+
+  for (let m = 0; m < totalMonths; m++) {
+    const monthlyInterestCents = Math.floor((balanceCents * rate) / 100 / 12);
+    balanceCents += monthlyInterestCents + monthlyCents;
+  }
+
+  const totalPrincipalCents = initialCents + monthlyCents * totalMonths;
+  const totalInterestCents = balanceCents - totalPrincipalCents;
+
+  return {
+    finalBalanceCents: balanceCents,
+    totalPrincipalCents,
+    totalInterestCents,
+  };
+}

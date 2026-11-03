@@ -5,6 +5,7 @@ import {
   accrualCents,
   accrualWindowDays,
   daysBetween,
+  projectCompoundSavingsCents,
 } from "./interest";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -113,5 +114,33 @@ describe("interest accrual", () => {
     const from = new Date("2026-06-01T00:00:00Z");
     expect(daysBetween(from, new Date("2026-06-03T23:00:00Z"))).toBe(2);
     expect(daysBetween(from, from)).toBe(0);
+  });
+
+  it("projects monthly compound savings in exact integer cents", () => {
+    const result = projectCompoundSavingsCents({
+      initialDepositCents: 1_000_00, // $1,000.00
+      monthlyContributionCents: 200_00, // $200.00 / mo
+      annualRatePct: 3.5,
+      years: 5,
+    });
+
+    expect(result.totalPrincipalCents).toBe(1_000_00 + 200_00 * 60);
+    expect(result.totalInterestCents).toBeGreaterThan(0);
+    expect(result.totalPrincipalCents + result.totalInterestCents).toBe(
+      result.finalBalanceCents,
+    );
+  });
+
+  it("returns only principal when annual rate is zero", () => {
+    const result = projectCompoundSavingsCents({
+      initialDepositCents: 500_00,
+      monthlyContributionCents: 100_00,
+      annualRatePct: 0,
+      years: 2,
+    });
+
+    expect(result.totalPrincipalCents).toBe(2_900_00);
+    expect(result.totalInterestCents).toBe(0);
+    expect(result.finalBalanceCents).toBe(2_900_00);
   });
 });

@@ -1,7 +1,10 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import {
+  DashboardSidebar,
+  DesktopSidebarToggle,
+} from "@/components/dashboard/DashboardSidebar";
 import { MobileMenu } from "@/components/dashboard/MobileMenu";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -45,9 +48,12 @@ export default async function DashboardLayout({
             <LanguageSwitcher />
           </div>
         </header>
-        {/* Desktop top bar — quick search + notifications */}
+        {/* Desktop top bar — sidebar toggle + quick search + notifications */}
         <header className="hidden h-14 items-center justify-between border-b border-zinc-200 bg-white/80 backdrop-blur-md px-6 lg:flex dark:border-white/[0.06] dark:bg-[#0a0a0a]">
-          <CmdkTrigger variant="desktop" />
+          <div className="flex items-center gap-3">
+            <DesktopSidebarToggle />
+            <CmdkTrigger variant="desktop" />
+          </div>
           <div className="flex items-center gap-3">
             <NotificationBell notifications={notifications} />
           </div>

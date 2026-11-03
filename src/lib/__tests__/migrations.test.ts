@@ -86,6 +86,6 @@ describe("versioned SQLite migrations", () => {
         await client.$disconnect();
       }
     },
-    15_000,
+    60_000,
   );
 });

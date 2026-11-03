@@ -94,4 +94,30 @@ describe("scheduled transfer form", () => {
     renderForm(0);
     expect(screen.queryByText(/fee applies/)).not.toBeInTheDocument();
   });
+
+  it("populates destination account number when clicking a saved beneficiary", async () => {
+    const user = userEvent.setup();
+    render(
+      <LocaleProvider initialLocale="en">
+        <ScheduledClient
+          transfers={[]}
+          accounts={[account]}
+          beneficiaries={[
+            {
+              id: "ben-1",
+              userId: "user",
+              name: "Jane Smith",
+              accountNumber: "CHK-998877",
+              nickname: "Landlord",
+              createdAt: "2026-01-01T00:00:00Z",
+            },
+          ]}
+          externalFeeCents={100}
+        />
+      </LocaleProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Landlord (CHK-998877)" }));
+    expect(screen.getByLabelText("To account number")).toHaveValue("CHK-998877");
+  });
 });

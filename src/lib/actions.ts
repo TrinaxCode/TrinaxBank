@@ -58,6 +58,7 @@ import {
   contributeToGoal as contributeToGoalService,
   createGoal,
   deleteGoal,
+  withdrawFromGoal as withdrawFromGoalService,
 } from "@/lib/services/goals";
 import {
   createRecurringTransfer as createRecurringTransferService,
@@ -1001,6 +1002,36 @@ export async function contributeToGoal(
     return { success: true };
   } catch (err) {
     console.error("contributeToGoal error:", err);
+    return {
+      error: err instanceof Error ? err.message : "An unexpected error occurred",
+    };
+  }
+}
+
+export async function withdrawFromSavingsGoal(
+  _prevState: { error?: string; success?: boolean } | null,
+  formData: FormData,
+): Promise<{ error?: string; success?: boolean }> {
+  try {
+    const userId = await getAuthenticatedUserId();
+    const parsed = goalContributionSchema.safeParse({
+      goalId: formData.get("goalId"),
+      amount: Number(formData.get("amount")),
+    });
+    if (!parsed.success) return { error: firstIssue(parsed.error) };
+
+    const result = await withdrawFromGoalService(
+      userId,
+      parsed.data.goalId,
+      toCents(parsed.data.amount),
+    );
+    if (!result.ok) return { error: result.message };
+
+    revalidatePath("/dashboard/goals");
+    revalidatePath("/dashboard");
+    return { success: true };
+  } catch (err) {
+    console.error("withdrawFromSavingsGoal error:", err);
     return {
       error: err instanceof Error ? err.message : "An unexpected error occurred",
     };

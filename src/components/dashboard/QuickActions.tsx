@@ -114,7 +114,7 @@ export function QuickActions() {
         <Link
           key={action.href}
           href={action.href}
-          className={`animate-fade-in group flex items-center gap-4 rounded-xl border bg-white bg-gradient-to-br px-4 py-3.5 shadow-sm transition-all duration-300 hover:scale-[1.02] dark:bg-zinc-900 dark:shadow-none ${action.gradient} ${action.border} ${action.hoverBorder}`}
+          className={`animate-fade-in group flex min-w-0 items-center gap-3 rounded-xl border bg-white bg-gradient-to-br px-3 py-3.5 shadow-sm transition-all duration-300 hover:scale-[1.02] dark:bg-zinc-900 dark:shadow-none ${action.gradient} ${action.border} ${action.hoverBorder}`}
           style={{ animationDelay: `${index * 60}ms`, animationFillMode: "backwards" }}
         >
           <div
@@ -131,7 +131,7 @@ export function QuickActions() {
             </svg>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-zinc-900 transition-colors group-hover:text-zinc-950 dark:text-zinc-100 dark:group-hover:text-white">
+            <p className="break-words text-sm font-semibold leading-tight text-zinc-900 hyphens-auto transition-colors group-hover:text-zinc-950 dark:text-zinc-100 dark:group-hover:text-white">
               {t(action.key)}
             </p>
           </div>

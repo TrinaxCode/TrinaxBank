@@ -308,8 +308,9 @@ describe("goal and schedule actions", () => {
     expect(goal.targetAmountCents).toBe(249_999);
   });
 
-  it("contributes, reaches the goal and refunds on delete", async () => {
-    const { contributeToGoal, deleteSavingsGoal } = await actions();
+  it("contributes, reaches the goal, withdraws partially and refunds on delete", async () => {
+    const { contributeToGoal, withdrawFromSavingsGoal, deleteSavingsGoal } =
+      await actions();
     const goal = await prisma.savingsGoal.create({
       data: {
         userId: user.user.id,
@@ -330,6 +331,18 @@ describe("goal and schedule actions", () => {
     });
     expect(achieved.currentAmountCents).toBe(10_000);
     expect(achieved.achievedAt).not.toBeNull();
+
+    const withdrawn = await withdrawFromSavingsGoal(
+      null,
+      form({ goalId: goal.id, amount: "40" }),
+    );
+    expect(withdrawn).toMatchObject({ success: true });
+
+    const afterWithdraw = await prisma.savingsGoal.findUniqueOrThrow({
+      where: { id: goal.id },
+    });
+    expect(afterWithdraw.currentAmountCents).toBe(6_000);
+    expect(afterWithdraw.achievedAt).toBeNull();
 
     const deleted = await deleteSavingsGoal(null, form({ goalId: goal.id }));
     expect(deleted).toEqual({});

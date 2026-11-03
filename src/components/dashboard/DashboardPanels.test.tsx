@@ -51,6 +51,27 @@ describe("dashboard overview surfaces", () => {
     expect(list.className).not.toContain("dark:bg-white/");
   });
 
+  it("keeps a long Spanish label inside its quick-action tile", () => {
+    render(
+      <LocaleProvider initialLocale="es">
+        <ThemeProvider initialTheme="light">
+          <DashboardClient
+            userName="Ada"
+            totalBalance={100}
+            previousBalance={80}
+            accounts={[]}
+            transactions={[transaction]}
+          />
+        </ThemeProvider>
+      </LocaleProvider>,
+    );
+
+    const label = screen.getByText("Presupuestos");
+    expect(label.className).toContain("break-words");
+    expect(label.className).toContain("hyphens-auto");
+    expect(label.closest("a")?.className).toContain("min-w-0");
+  });
+
   it("keeps those panels on a light surface in light mode", () => {
     renderOverview("light");
 

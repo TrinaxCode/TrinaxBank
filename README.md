@@ -36,8 +36,10 @@ An educational full-stack banking simulation built with Next.js, TypeScript, Pri
 
 Each item below is a screen or module in this repository.
 
-- Checking, savings, and credit accounts, with a savings rate, a credit line, and
-  a payment due day. Open one from `/dashboard/accounts/new`.
+- Checking, savings, and credit accounts, with a savings rate, a credit line,
+  statement debt and minimum payment breakdown, one-click credit card payoff
+  actions (`Pay full balance` / `Pay minimum`), and a payment due day. Open one
+  from `/dashboard/accounts/new`.
 - Deposits, withdrawals, transfers between your own accounts, and transfers to
   another account number. A flat fee applies only when the money leaves you.
   Monetary mutations support **idempotency keys (`idem:<key>`)** so retries or
@@ -55,12 +57,15 @@ Each item below is a screen or module in this repository.
   palette.
 - A bill splitter in the same palette: people, a tip percent, and a share you can
   copy.
+- A **compound interest APY simulator** in the command palette and savings account
+  detail view (`projectCompoundSavingsCents`) that models monthly compounding and
+  recurring contributions in exact integer cents.
 - A profile activity list for sign-in, card, password, and budget changes, with
   the request IP when the server has one, plus a **GDPR / Personal Data JSON export**
   archive button in `/dashboard/profile`.
 - A note on each transaction, edited from the transaction detail.
 - A command palette (`⌘K` / `Ctrl+K`) that jumps to the main screens and opens
-  the converter and the splitter.
+  the converter, the splitter, and the APY compound interest simulator.
 - A printable transaction detail, with the reference copied from that dialog.
 - Virtual cards at `/dashboard/cards`: create, show or hide the number, copy it,
   freeze, unfreeze, and **simulate merchant purchases** against any account (enforcing
@@ -72,8 +77,10 @@ Each item below is a screen or module in this repository.
 - Transaction history with server-side search, filters, date ranges, pagination
   and CSV export.
 - Spending analytics, category breakdown, daily average metrics, and six-month income/spending trends.
-- Savings goals with contributions, deadlines, and atomic refunds on deletion.
-- Beneficiaries for reusable transfer destinations.
+- Savings goals with contributions, **partial withdrawals back to the linked
+  account**, deadlines, and atomic refunds on deletion.
+- Beneficiaries for reusable transfer destinations, with **quick-select chips**
+  embedded directly in the external transfer and scheduled transfer forms.
 - Scheduled daily, weekly, and monthly transfers, executed by a throttled job
   runner or an external scheduler (`POST /api/jobs/run`). They use the same
   external-transfer fee as manual transfers; transfers to your own accounts
@@ -305,9 +312,7 @@ shows Budgets and Statements and does not include a maintainer profile link:
 - [Transfer flow](docs/assets/transfer.png)
 - [Hosted demo](https://trinaxbank.vercel.app)
 
-The current Vercel project keeps Deployment Protection enabled, so the hosted
-demo requires an authorized Vercel session until a public custom domain is
-configured.
+The hosted demo is public and uses synthetic data only.
 
 ## Troubleshooting
 

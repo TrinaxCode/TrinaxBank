@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useT } from "@/components/ui/LanguageSwitcher";
 import { formatCurrency, formatDate } from "@/lib/i18n/format";
@@ -27,6 +27,7 @@ export function StatementsClient({ accounts, initialStatement }: StatementsClien
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const statementRef = useRef<HTMLDivElement>(null);
 
   // Available months: past 12 months
   const monthOptions: Array<{ year: number; month: number; label: string }> = [];
@@ -65,7 +66,30 @@ export function StatementsClient({ accounts, initialStatement }: StatementsClien
   }
 
   function handlePrint() {
-    window.print();
+    const source = statementRef.current;
+    if (!source) return;
+
+    document.getElementById("print-statement-host")?.remove();
+    const clone = source.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll(".no-print").forEach((node) => node.remove());
+
+    const host = document.createElement("div");
+    host.id = "print-statement-host";
+    host.appendChild(clone);
+    document.body.appendChild(host);
+    document.body.classList.add("printing-statement");
+
+    const cleanup = () => {
+      host.remove();
+      document.body.classList.remove("printing-statement");
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+    try {
+      window.print();
+    } catch {
+      cleanup();
+    }
   }
 
   function handleExportCsv() {
@@ -125,7 +149,7 @@ export function StatementsClient({ accounts, initialStatement }: StatementsClien
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-5xl animate-fade-in space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* Controls — hidden in print */}
       <div className="print:hidden space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -267,7 +291,10 @@ export function StatementsClient({ accounts, initialStatement }: StatementsClien
 
       {/* Statement Document View */}
       {statement && (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-10 dark:border-white/10 dark:bg-zinc-900 print:m-0 print:border-none print:p-0 print:shadow-none print:text-black">
+        <div
+          ref={statementRef}
+          className="print-statement overflow-hidden rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-10 dark:border-white/10 dark:bg-zinc-900 print:m-0 print:border-none print:p-0 print:shadow-none print:text-black"
+        >
           {/* Statement Header */}
           <div className="flex flex-col justify-between border-b border-zinc-200 pb-6 sm:flex-row sm:items-start dark:border-white/10 print:border-zinc-300">
             <div className="flex items-center gap-3.5">

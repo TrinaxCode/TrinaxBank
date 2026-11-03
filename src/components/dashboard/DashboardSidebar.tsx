@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
@@ -11,9 +12,45 @@ interface DashboardSidebarProps {
   userName: string;
 }
 
+export function DesktopSidebarToggle() {
+  const { t } = useT();
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new CustomEvent("toggle-desktop-sidebar"))}
+      aria-label={t("nav.open")}
+      title={t("nav.open")}
+      className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+    >
+      <svg
+        className="h-4 w-4"
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.75}
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+        />
+      </svg>
+    </button>
+  );
+}
+
 export function DashboardSidebar({ userName }: DashboardSidebarProps) {
   const pathname = usePathname();
   const { t } = useT();
+  const [isOpen, setIsOpen] = useState(true);
+
+  useEffect(() => {
+    function handleToggle() {
+      setIsOpen((prev) => !prev);
+    }
+    window.addEventListener("toggle-desktop-sidebar", handleToggle);
+    return () => window.removeEventListener("toggle-desktop-sidebar", handleToggle);
+  }, []);
 
   const navItems = [
     {
@@ -94,17 +131,45 @@ export function DashboardSidebar({ userName }: DashboardSidebarProps) {
   }
 
   return (
-    <aside className="hidden w-56 flex-shrink-0 border-r border-zinc-200 bg-white lg:flex lg:flex-col dark:border-white/[0.04] dark:bg-[#0a0a0a]">
-      {/* Brand — centered big logo */}
-      <div className="flex h-24 shrink-0 items-center justify-center border-b border-zinc-200 dark:border-white/[0.04]">
-        <Image
-          src="/logo.webp"
-          alt="Trinax Bank"
-          width={56}
-          height={56}
-          className="rounded-xl"
-          priority
-        />
+    <aside
+      data-testid="desktop-sidebar"
+      className={`hidden w-64 flex-shrink-0 border-r border-zinc-200 bg-white dark:border-white/[0.04] dark:bg-[#0a0a0a] ${
+        isOpen ? "lg:flex lg:flex-col" : "lg:hidden"
+      }`}
+    >
+      {/* Brand — centered big logo + desktop close button */}
+      <div className="relative flex h-36 shrink-0 items-center justify-center border-b border-zinc-200 px-4 dark:border-white/[0.04]">
+        <Link href="/dashboard" className="flex items-center justify-center">
+          <Image
+            src="/logo.webp"
+            alt="Trinax Bank"
+            width={136}
+            height={136}
+            className="h-32 w-32 rounded-xl object-contain"
+            priority
+          />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setIsOpen(false)}
+          aria-label={t("nav.close")}
+          title={t("nav.close")}
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+        >
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.75}
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M15.75 19.5L8.25 12l7.5-7.5"
+            />
+          </svg>
+        </button>
       </div>
 
       {/* Nav — scrollable when viewport is short */}

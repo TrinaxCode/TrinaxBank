@@ -16,11 +16,12 @@ import { fromCents } from "@/lib/money";
 import type { Formatters } from "@/components/ui/LanguageSwitcher";
 import type { RecurringFrequency } from "@/lib/domain";
 import type { TranslationKey } from "@/lib/i18n";
-import type { AccountForUi, RecurringTransferForUi } from "@/types/ui";
+import type { AccountForUi, BeneficiaryForUi, RecurringTransferForUi } from "@/types/ui";
 
 interface ScheduledClientProps {
   transfers: RecurringTransferForUi[];
   accounts: AccountForUi[];
+  beneficiaries?: BeneficiaryForUi[];
   externalFeeCents: number;
 }
 
@@ -41,6 +42,7 @@ function accountLabel(
 export function ScheduledClient({
   transfers,
   accounts,
+  beneficiaries = [],
   externalFeeCents,
 }: ScheduledClientProps) {
   const router = useRouter();
@@ -162,6 +164,31 @@ export function ScheduledClient({
               ))}
             </select>
           </div>
+
+          {beneficiaries.length > 0 && (
+            <div>
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1.5">
+                {t("transfer.savedBeneficiaries")}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {beneficiaries.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById(
+                        "targetAccountNumber",
+                      ) as HTMLInputElement | null;
+                      if (el) el.value = b.accountNumber;
+                    }}
+                    className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:border-primary-500 hover:text-primary-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-primary-400/40 dark:hover:text-white dark:hover:bg-white/[0.08] transition-all"
+                  >
+                    {b.nickname || b.name} ({b.accountNumber})
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Input

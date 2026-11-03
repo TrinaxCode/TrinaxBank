@@ -3,14 +3,16 @@
 import { TransferForm } from "@/components/accounts/TransferForm";
 import { useT } from "@/components/ui/LanguageSwitcher";
 import Link from "next/link";
-import type { AccountForUi } from "@/types/ui";
+import type { AccountForUi, BeneficiaryForUi } from "@/types/ui";
 
 export function TransferPageClient({
   accounts,
+  beneficiaries = [],
   externalFeeCents,
   largeTxThresholdCents = 100_000,
 }: {
   accounts: AccountForUi[];
+  beneficiaries?: BeneficiaryForUi[];
   externalFeeCents: number;
   largeTxThresholdCents?: number;
 }) {
@@ -102,6 +104,7 @@ export function TransferPageClient({
       </div>
       <TransferForm
         accounts={accounts}
+        beneficiaries={beneficiaries}
         externalFeeCents={externalFeeCents}
         largeTxThresholdCents={largeTxThresholdCents}
       />

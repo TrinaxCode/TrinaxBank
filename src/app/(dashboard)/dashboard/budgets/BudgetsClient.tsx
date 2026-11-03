@@ -138,7 +138,7 @@ export function BudgetsClient({ initialSummary }: BudgetsClientProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-5xl animate-fade-in space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

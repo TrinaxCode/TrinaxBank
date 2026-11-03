@@ -282,7 +282,7 @@ export function VirtualCards({
               className={`relative overflow-hidden rounded-2xl border p-5 transition-all ${
                 card.isFrozen
                   ? "border-red-500/20 bg-red-500/[0.03]"
-                  : "border-zinc-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-gradient-to-br dark:from-white/[0.03] dark:to-transparent"
+                  : "border-zinc-200 bg-white shadow-sm dark:border-white/[0.06] dark:bg-zinc-900 dark:shadow-none"
               }`}
             >
               {/* Card brand tag */}

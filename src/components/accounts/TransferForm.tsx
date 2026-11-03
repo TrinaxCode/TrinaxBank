@@ -9,10 +9,11 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useT } from "@/components/ui/LanguageSwitcher";
 import { accountTypeKey } from "@/lib/i18n/labels";
 import { fromCents } from "@/lib/money";
-import type { AccountForUi } from "@/types/ui";
+import type { AccountForUi, BeneficiaryForUi } from "@/types/ui";
 
 interface TransferFormProps {
   accounts: AccountForUi[];
+  beneficiaries?: BeneficiaryForUi[];
   /** Flat fee charged when the money leaves the user, in cents. */
   externalFeeCents: number;
   /** High-value threshold in cents above which external transfers require password step-up. */
@@ -21,18 +22,26 @@ interface TransferFormProps {
 
 export function TransferForm({
   accounts,
+  beneficiaries = [],
   externalFeeCents,
   largeTxThresholdCents = 100_000,
 }: TransferFormProps) {
   const { t, format } = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const defaultFrom = searchParams.get("fromAccountId") ?? "";
+  const defaultTo = searchParams.get("toAccountId") ?? "";
+  const defaultFrom =
+    searchParams.get("fromAccountId") ??
+    (defaultTo
+      ? (accounts.find((a) => a.id !== defaultTo && a.balance > 0)?.id ?? "")
+      : "");
   const prefillTo = searchParams.get("to") ?? "";
+  const prefillAmount = searchParams.get("amount") ?? "";
   const isExternalPrefill = searchParams.get("external") === "1" || prefillTo !== "";
 
   const [error, setError] = useState<string | null>(null);
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(prefillAmount);
+  const [targetNumber, setTargetNumber] = useState(prefillTo);
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [mode, setMode] = useState<"internal" | "external">(
@@ -205,6 +214,7 @@ export function TransferForm({
               <select
                 id="toAccountId"
                 name="toAccountId"
+                defaultValue={defaultTo}
                 required
                 className="input-premium mt-1.5"
               >
@@ -226,14 +236,36 @@ export function TransferForm({
               </select>
             </div>
           ) : (
-            <Input
-              id="targetAccountNumber"
-              name="targetAccountNumber"
-              label={t("transfer.targetNumber")}
-              placeholder="CHK-A3B2C1"
-              defaultValue={prefillTo}
-              required
-            />
+            <div className="space-y-2">
+              {beneficiaries.length > 0 && (
+                <div>
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1.5">
+                    {t("transfer.savedBeneficiaries")}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {beneficiaries.map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setTargetNumber(b.accountNumber)}
+                        className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:border-primary-500 hover:text-primary-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-primary-400/40 dark:hover:text-white dark:hover:bg-white/[0.08] transition-all"
+                      >
+                        {b.nickname || b.name} ({b.accountNumber})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <Input
+                id="targetAccountNumber"
+                name="targetAccountNumber"
+                label={t("transfer.targetNumber")}
+                placeholder="CHK-A3B2C1"
+                value={targetNumber}
+                onChange={(e) => setTargetNumber(e.target.value)}
+                required
+              />
+            </div>
           )}
 
           {mode === "external" && externalFeeCents > 0 && (

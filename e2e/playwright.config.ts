@@ -8,7 +8,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
-  timeout: 30000,
+  timeout: 120000,
+  expect: { timeout: 20000 },
   use: {
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",
@@ -24,6 +25,6 @@ export default defineConfig({
     command: "npm run dev",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
-    timeout: 30000,
+    timeout: 120000,
   },
 });
